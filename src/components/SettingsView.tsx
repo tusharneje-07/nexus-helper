@@ -202,7 +202,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
         const text = `${index === menuIndex ? '▸ ' : '  '}${item.label} - ${item.description}`;
         return (
           <Text key={item.id}>
-            <Text color={theme.colors.secondary}>█</Text>
+            <Text color={theme.colors.secondary}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground}>
               <Text
                 color={index === menuIndex ? theme.colors.primary : theme.colors.textDim}
@@ -226,14 +226,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
     <>
       {/* Subtitle */}
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.text} bold>
           {' '}Select Provider{' '.repeat(Math.max(0, availableWidth - 'Select Provider'.length - 2))}
         </Text>
       </Text>
       
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
       
@@ -246,7 +246,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
         
         return (
           <Text key={provider}>
-            <Text color={theme.colors.secondary}>█</Text>
+            <Text color={theme.colors.secondary}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground}>
               <Text
                 color={index === providerIndex ? theme.colors.primary : theme.colors.textDim}
@@ -285,14 +285,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
       <>
         {/* Subtitle */}
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.text} bold>
             {' '}Configure {info.name}{' '.repeat(Math.max(0, availableWidth - `Configure ${info.name}`.length - 2))}
           </Text>
         </Text>
         
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
         </Text>
         
@@ -300,7 +300,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
           const text = `${index === configIndex ? '▸ ' : '  '}${option.label}${option.value ? `: ${option.value}` : ''}`;
           return (
             <Text key={option.id}>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>
                 <Text
                   color={index === configIndex ? theme.colors.primary : theme.colors.textDim}
@@ -326,20 +326,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
       <>
         {/* Input label */}
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.text} bold>
             {' '}{label}{' '.repeat(Math.max(0, availableWidth - label.length - 2))}
           </Text>
         </Text>
         
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
         </Text>
         
         {/* Input field - using native Ink TextInput for this */}
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground}>
             {' '}
             <TextInput
@@ -355,12 +355,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
         </Text>
         
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
         </Text>
         
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
             {' '}Press Enter to save, Esc to cancel{' '.repeat(Math.max(0, availableWidth - 'Press Enter to save, Esc to cancel'.length - 2))}
           </Text>
@@ -380,26 +380,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
       <>
         {/* Subtitle */}
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.text} bold>
             {' '}Terminal Permissions{' '.repeat(Math.max(0, availableWidth - 'Terminal Permissions'.length - 2))}
           </Text>
         </Text>
         
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
         </Text>
         
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
             {' '}Current: {settings.terminalPermission === 'ask' ? 'Ask Each Time' : settings.terminalPermission === 'allow-always' ? 'Allow Always' : 'Deny'}{' '.repeat(Math.max(0, availableWidth - `Current: ${settings.terminalPermission === 'ask' ? 'Ask Each Time' : settings.terminalPermission === 'allow-always' ? 'Allow Always' : 'Deny'}`.length - 2))}
           </Text>
         </Text>
         
         <Text>
-          <Text color={theme.colors.secondary}>█</Text>
+          <Text color={theme.colors.secondary}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
         </Text>
         
@@ -407,7 +407,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
           const text = `${index === terminalPermIndex ? '▸ ' : '  '}${option.label} - ${option.description}`;
           return (
             <Text key={option.id}>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>
                 <Text
                   color={index === terminalPermIndex ? theme.colors.primary : theme.colors.textDim}
@@ -449,13 +449,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
     <Box flexDirection="column" marginTop={1} flexGrow={1}>
       {/* Top padding */}
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Title */}
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.secondary} bold>
           {' '}Settings{' '.repeat(Math.max(0, availableWidth - 'Settings'.length - 2))}
         </Text>
@@ -463,7 +463,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
@@ -474,11 +474,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
       {message && (
         <>
           <Text>
-            <Text color={theme.colors.secondary}>█</Text>
+            <Text color={theme.colors.secondary}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
           </Text>
           <Text>
-            <Text color={theme.colors.secondary}>█</Text>
+            <Text color={theme.colors.secondary}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.success}>
               {' '}{message}{' '.repeat(Math.max(0, availableWidth - message.length - 2))}
             </Text>
@@ -488,13 +488,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Footer */}
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
           {' '}↑↓ navigate • Enter select • Esc back{' '.repeat(Math.max(0, availableWidth - '↑↓ navigate • Enter select • Esc back'.length - 2))}
         </Text>
@@ -502,7 +502,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onClose, onSe
 
       {/* Bottom padding */}
       <Text>
-        <Text color={theme.colors.secondary}>█</Text>
+        <Text color={theme.colors.secondary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
     </Box>

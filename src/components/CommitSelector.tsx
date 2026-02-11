@@ -24,13 +24,13 @@ export const CommitSelector: React.FC<CommitSelectorProps> = ({
     <Box flexDirection="column" marginTop={1} flexGrow={1}>
       {/* Top padding */}
       <Text>
-        <Text color={theme.colors.primary}>█</Text>
+        <Text color={theme.colors.primary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Title */}
       <Text>
-        <Text color={theme.colors.primary}>█</Text>
+        <Text color={theme.colors.primary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.primary} bold>
           {' '}Select base commit for diff{' '.repeat(Math.max(0, availableWidth - 'Select base commit for diff'.length - 2))}
         </Text>
@@ -38,7 +38,7 @@ export const CommitSelector: React.FC<CommitSelectorProps> = ({
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.primary}>█</Text>
+        <Text color={theme.colors.primary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
@@ -53,7 +53,7 @@ export const CommitSelector: React.FC<CommitSelectorProps> = ({
         
         return (
           <Text key={commit.hash}>
-            <Text color={theme.colors.primary}>█</Text>
+            <Text color={theme.colors.primary}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground}>
               <Text
                 color={index === selectedIndex ? theme.colors.accent : theme.colors.textDim}
@@ -70,13 +70,13 @@ export const CommitSelector: React.FC<CommitSelectorProps> = ({
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.primary}>█</Text>
+        <Text color={theme.colors.primary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Footer */}
       <Text>
-        <Text color={theme.colors.primary}>█</Text>
+        <Text color={theme.colors.primary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
           {' '}↑↓ navigate • Enter select • Esc cancel{' '.repeat(Math.max(0, availableWidth - '↑↓ navigate • Enter select • Esc cancel'.length - 2))}
         </Text>
@@ -84,7 +84,7 @@ export const CommitSelector: React.FC<CommitSelectorProps> = ({
 
       {/* Bottom padding */}
       <Text>
-        <Text color={theme.colors.primary}>█</Text>
+        <Text color={theme.colors.primary}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
     </Box>

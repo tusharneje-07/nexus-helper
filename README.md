@@ -1,12 +1,15 @@
-# Nexus
+# Nexus - AI-Powered Git Commit Assistant
 
 A terminal-native AI-powered assistant for developers. Convert natural language into structured developer commands and artifacts.
 
-## Features
+## ✨ Features
 
 - **Conventional Commit Generation**: Describe your changes in plain English, get properly formatted Conventional Commits
-- **Provider Agnostic**: Works with OpenAI, Grok, and any OpenAI-compatible API
-- **Keyboard Driven**: Fast, efficient terminal interface
+- **@auto Mode**: Automatically analyzes git diffs (staged, unstaged, and untracked files) and generates accurate commit messages
+- **Provider Agnostic**: Works with OpenAI, Groq, NVIDIA, Anthropic, xAI, and any OpenAI-compatible API
+- **Beautiful Themes**: Choose from 10 professional color themes
+- **Terminal Permissions**: Granular control over command execution
+- **Keyboard Driven**: Fast, efficient terminal interface with smart autocomplete
 - **Non-Intrusive**: Never auto-executes commands - you always stay in control
 - **Extensible**: Designed to support multiple modes (commits, PRs, changelogs, and more)
 

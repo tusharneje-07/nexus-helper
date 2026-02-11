@@ -32,9 +32,28 @@ export class GroqProvider implements AIProvider {
         max_tokens: 500,
       });
 
-      const content = response.choices[0]?.message?.content;
+      const choice = response.choices[0];
+      if (!choice) {
+        throw new Error(`No choices returned from Groq. Model: ${this.model}`);
+      }
+
+      // Some models (like openai/gpt-oss-120b) use a reasoning field
+      // Try content first, then reasoning field
+      let content = choice.message?.content;
+      
+      // If content is empty but reasoning exists, extract the final answer from reasoning
+      if (!content && (choice.message as any)?.reasoning) {
+        const reasoning = (choice.message as any).reasoning as string;
+        // For reasoning models, we need to parse the final output
+        // The reasoning contains the thinking process, but we need the actual commit message
+        // Since the model was cut off (finish_reason: "length"), we should increase max_tokens
+        throw new Error(`Model ${this.model} is a reasoning model that exceeded token limit. Try a different model or increase max_tokens.`);
+      }
+
       if (!content) {
-        throw new Error('No content returned from Groq');
+        // Log the full response to help debug
+        console.error('Groq API response:', JSON.stringify(response, null, 2));
+        throw new Error(`No content returned from Groq. Model: ${this.model}. Response: ${JSON.stringify(response.choices)}`);
       }
 
       return content.trim();

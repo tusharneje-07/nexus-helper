@@ -12,15 +12,26 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   const [frame, setFrame] = useState(0);
   
-  // Animation frames for loading
-  const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+  // Block-style loading animation frames
+  const frames = [
+    '▱▱▱▱▱',
+    '▰▱▱▱▱',
+    '▰▰▱▱▱',
+    '▰▰▰▱▱',
+    '▰▰▰▰▱',
+    '▰▰▰▰▰',
+    '▱▰▰▰▰',
+    '▱▱▰▰▰',
+    '▱▱▱▰▰',
+    '▱▱▱▱▰',
+  ];
   
   useEffect(() => {
     if (!isGenerating) return;
     
     const interval = setInterval(() => {
       setFrame((prev) => (prev + 1) % frames.length);
-    }, 80);
+    }, 100);
     
     return () => clearInterval(interval);
   }, [isGenerating]);
@@ -40,18 +51,18 @@ export const Footer: React.FC<FooterProps> = ({
         </Box>
       ) : (
         <Box flexDirection="row">
+          <Text color="gray">esc</Text>
+          <Text color="gray"> exit  </Text>
+          
           <Text color="gray">enter</Text>
           <Text color="gray"> generate  </Text>
           
           {hasOutput && (
             <>
-              <Text color="gray">ctrl+g</Text>
-              <Text color="gray"> copy  </Text>
+              <Text color="yellow">ctrl+g</Text>
+              <Text color="gray"> copy & exit</Text>
             </>
           )}
-          
-          <Text color="gray">esc</Text>
-          <Text color="gray"> exit</Text>
         </Box>
       )}
     </Box>

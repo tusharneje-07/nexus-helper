@@ -29,13 +29,13 @@ export const TerminalPermissionDialog: React.FC<TerminalPermissionDialogProps> =
     <Box flexDirection="column" marginTop={1} flexGrow={1}>
       {/* Top padding */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Title */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.warning} bold>
           {' '}Terminal Permission Required{' '.repeat(Math.max(0, availableWidth - 'Terminal Permission Required'.length - 2))}
         </Text>
@@ -43,13 +43,13 @@ export const TerminalPermissionDialog: React.FC<TerminalPermissionDialogProps> =
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Message */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.text}>
           {' '}Nexus needs to run the following command:{' '.repeat(Math.max(0, availableWidth - 'Nexus needs to run the following command:'.length - 2))}
         </Text>
@@ -57,13 +57,13 @@ export const TerminalPermissionDialog: React.FC<TerminalPermissionDialogProps> =
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Command */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.accent}>
           {' '}{command}{' '.repeat(Math.max(0, availableWidth - command.length - 2))}
         </Text>
@@ -71,7 +71,7 @@ export const TerminalPermissionDialog: React.FC<TerminalPermissionDialogProps> =
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
@@ -80,7 +80,7 @@ export const TerminalPermissionDialog: React.FC<TerminalPermissionDialogProps> =
         const text = `${index === selectedIndex ? '▸ ' : '  '}${option.label}`;
         return (
           <Text key={option.value}>
-            <Text color={theme.colors.warning}>█</Text>
+            <Text color={theme.colors.warning}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground}>
               <Text
                 color={index === selectedIndex ? theme.colors.primary : theme.colors.textDim}
@@ -97,13 +97,13 @@ export const TerminalPermissionDialog: React.FC<TerminalPermissionDialogProps> =
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Footer */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
           {' '}↑↓ navigate • Enter confirm • Esc deny{' '.repeat(Math.max(0, availableWidth - '↑↓ navigate • Enter confirm • Esc deny'.length - 2))}
         </Text>
@@ -111,7 +111,7 @@ export const TerminalPermissionDialog: React.FC<TerminalPermissionDialogProps> =
 
       {/* Bottom padding */}
       <Text>
-        <Text color={theme.colors.warning}>█</Text>
+        <Text color={theme.colors.warning}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
     </Box>

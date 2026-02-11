@@ -75,6 +75,78 @@ export const PROVIDER_INFO: { [key: string]: { name: string; defaultModel: strin
   },
 };
 
+// Valid models for each provider
+export const PROVIDER_MODELS: { [key: string]: string[] } = {
+  openai: [
+    'gpt-4-turbo',
+    'gpt-4',
+    'gpt-4o',
+    'gpt-4o-mini',
+    'gpt-3.5-turbo',
+  ],
+  groq: [
+    // Meta models
+    'llama-3.3-70b-versatile',
+    'llama-3.1-70b-versatile',
+    'llama-3.1-8b-instant',
+    'meta-llama/llama-4-maverick-17b-128k',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'meta-llama/llama-guard-4-1b',
+    'meta-llama/llama-prompt-guard-2-22b-instruct',
+    'meta-llama/llama-prompt-guard-2-8b-instruct',
+    // Groq models
+    'groq/compound',
+    'groq/compound-mini',
+    // OpenAI models (via Groq)
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'openai/gpt-oss-safeguard-20b',
+    // Canopy Labs
+    'canopylabs/orpheus-arabic-saudi',
+    'canopylabs/orpheus-v1-english',
+    // Moonshot AI
+    'moonshotai/kimi-k2-instruct',
+    'moonshotai/kimi-k2-instruct-0905',
+    // Whisper
+    'whisper-large-v3',
+    'whisper-large-v3-turbo',
+    // Mixtral
+    'mixtral-8x7b-32768',
+    // Gemma
+    'gemma2-9b-it',
+  ],
+  nvidia: [
+    'meta/llama-3.1-70b-instruct',
+    'meta/llama-3.1-8b-instruct',
+    'mistralai/mixtral-8x7b-instruct-v0.1',
+  ],
+  anthropic: [
+    'claude-3-5-sonnet-20241022',
+    'claude-3-opus-20240229',
+    'claude-3-haiku-20240307',
+  ],
+  xai: [
+    'grok-beta',
+  ],
+  together: [
+    'meta-llama/Llama-3.3-70B-Instruct-Turbo',
+    'meta-llama/Llama-3.1-70B-Instruct-Turbo',
+    'mistralai/Mixtral-8x7B-Instruct-v0.1',
+  ],
+  openrouter: [
+    'openai/gpt-4-turbo',
+    'anthropic/claude-3-opus',
+    'google/gemini-pro',
+  ],
+  ollama: [
+    'llama3.2',
+    'llama3.1',
+    'mistral',
+    'codellama',
+  ],
+  custom: [],
+};
+
 function ensureConfigDir(): void {
   if (!existsSync(CONFIG_DIR)) {
     mkdirSync(CONFIG_DIR, { recursive: true });

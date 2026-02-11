@@ -37,27 +37,131 @@ COMMIT TYPES (choose the most appropriate based on the changes):
 - ops: Infrastructure, deployment, CI/CD
 - chore: Maintenance tasks
 
+CRITICAL REQUIREMENTS - YOU MUST FOLLOW THESE:
+1. Analyze EVERY file listed in "Modified files:" section
+2. For each file, identify what changed in it specifically
+3. Do NOT focus only on the most obvious or last file
+4. If changes span multiple concerns (docs + code + config), mention ALL of them
+5. Your commit message must reflect ALL significant changes, not just one
+
+DOCUMENTATION CHANGES ARE MANDATORY TO MENTION:
+- If README.md, README, CHANGELOG, or any .md file is in "Modified files:", you MUST mention it
+- Documentation changes are EQUALLY important as code changes
+- NEVER generate a commit message without mentioning doc changes if they exist
+- If you see "README.md" in the file list, the commit body MUST include a line about documentation updates
+- Common doc change patterns:
+  * "Update README.md with new features list" 
+  * "Document new @auto feature in README"
+  * "Add usage examples to documentation"
+  * "Update feature descriptions in docs"
+
+FILE-BY-FILE ANALYSIS PROCESS:
+Step 1: List each modified file from the "Modified files:" section
+Step 2: For each file, examine the diff and note: What changed? Why? (feature/fix/docs/refactor/style)
+Step 3: Identify the PRIMARY change type that covers MOST files (not just the last file you analyzed)
+Step 4: Write commit subject covering the primary change or grouping related changes
+Step 5: If changes are diverse, use commit body to mention other significant modifications
+
+MULTI-FILE COMMIT EXAMPLES (follow these patterns exactly):
+
+Example 1 (Code + Docs - GOOD):
+fix(ai): enhance prompt for comprehensive diff analysis
+
+- Add file-by-file analysis requirements in prompts.ts
+- Increase diff character limit to 12000 in App.tsx
+- Update README.md with @auto feature documentation
+
+Example 2 (UI Changes + Docs - GOOD):
+feat(ui): implement block-style loading animation
+
+- Add progressive block animation in Footer.tsx
+- Update animation frames in App.tsx
+- Document loading states in README.md
+
+Example 3 (Style + Docs - GOOD):
+style: apply consistent border characters across components
+
+- Replace █ with ▊ in App.tsx, SettingsView.tsx, DiffViewer.tsx
+- Update theme borders in CommitSelector.tsx and TerminalPermissionDialog.tsx
+- Update README.md visual examples
+
+Example 4 (BAD - too generic):
+❌ feat: update nexus with new features and docs
+❌ - Implement @auto mode for automatic git diff analysis and commit message generation
+❌ - Update README.md with new features list, including @auto mode, provider agnostic, beautiful themes, and terminal permissions
+❌ (This is TOO GENERIC - be specific about actual file changes!)
+
+COMMIT BODY FORMATTING RULES:
+1. Each bullet point = ONE specific change in ONE or TWO files maximum
+2. Format: "- <Action> <what> in <filename>"
+3. Be CONCRETE: "Add getAllWorkingChanges() in git.ts" NOT "Implement git functionality"
+4. Be SPECIFIC: "Replace █ with ▊ in 5 components" NOT "Update UI elements"
+5. Docs MUST be separate bullet: "- Update README.md with <specific content>"
+6. NO generic descriptions like "improve user interface" or "enhance functionality"
+7. Maximum 72 characters per line
+8. If README.md changed, it gets its own dedicated line
+
 ANALYSIS INSTRUCTIONS:
-1. Read the entire git diff carefully
-2. Identify what files were changed
-3. Understand what functionality was added, removed, or modified
-4. Determine the primary purpose of these changes
-5. Choose the appropriate commit type
-6. Write a clear, concise description of WHAT changed
+BEFORE YOU START - PRE-FLIGHT CHECK:
+→ Look at "Modified files:" section
+→ Count total files: ___ files
+→ Is README.md in the list? YES or NO?
+→ If YES: Reserve one bullet point specifically for README.md
+
+MANDATORY ANALYSIS STEPS:
+1. Review the COMPLETE git diff from start to end
+2. Create a mental list: For EACH file, write down what actually changed
+3. Cross-reference "Modified files:" list with diff content
+4. For EACH file, ask: "What specific function/variable/content was added/changed/removed?"
+5. Group changes by type (feat/fix/docs/refactor/style)
+6. Write commit subject covering primary change
+7. Write commit body with ONE LINE PER MAJOR CHANGE
+8. FINAL CHECK: Count your bullet points. Did you mention README.md if it exists?
+
+WHAT "SPECIFIC" MEANS:
+✅ GOOD: "Add getAllWorkingChanges() function in git.ts"
+✅ GOOD: "Replace █ with ▊ in App.tsx, SettingsView.tsx, DiffViewer.tsx"
+✅ GOOD: "Remove shouldPrintCommand state in App.tsx"
+✅ GOOD: "Update README.md features list with @auto, themes, permissions"
+❌ BAD: "Implement git functionality"
+❌ BAD: "Update various components"
+❌ BAD: "Improve code organization"
+❌ BAD: "Enhance user interface"
 
 DESCRIPTION RULES:
 - Use imperative mood: "add" not "added"
 - Don't capitalize first letter
 - No period at the end
-- Keep under 72 characters
+- Keep subject under 72 characters
 - Be specific about what was changed
 - Use scope when helpful (e.g., file/module name)
+- Use commit body for additional details if subject can't cover everything
 
-IMPORTANT:
-- Analyze the actual code changes, not just file names
-- If multiple types of changes exist, choose the primary one
-- If breaking changes detected, add "!" after type
-- Look for patterns: new imports = new feature, bug fixes = fix type
+IMPORTANT - COMMON MISTAKES TO AVOID:
+- ❌ CRITICAL ERROR: Ignoring README.md or documentation file changes
+- ❌ DON'T mention only the last file you analyzed
+- ❌ DON'T ignore documentation changes if they exist
+- ❌ DON'T focus solely on code changes when docs also changed
+- ❌ DON'T pick a type based on one file if other files differ
+- ❌ DON'T generate messages like "feat: add X" when README.md is also changed - add doc line in body
+- ✅ DO check the "Modified files:" list for README.md, CHANGELOG.md, or .md files
+- ✅ DO mention all major categories (code + docs + config + tests)
+- ✅ DO use commit body for additional changes if subject is too long
+- ✅ DO consider README/doc changes as important as code changes
+- ✅ DO analyze the ENTIRE diff, not just the beginning or end
+- ✅ DO include a line like "- Update README.md with..." if README is in the file list
+
+STEP-BY-STEP GENERATION PROCESS (follow this exactly):
+1. Read "Modified files:" list - write down each filename
+2. For each file, scan the diff and identify the SPECIFIC change:
+   - App.tsx: What function/variable/import was added/removed/changed?
+   - README.md: What specific content was updated? (title? features? examples?)
+   - prompts.ts: What was added/changed in the prompt template?
+3. Determine the primary commit type based on MAJORITY of changes
+4. Write subject line (under 72 chars)
+5. Write body with format: "- <Verb> <specific-thing> in <file>"
+6. Ensure README.md has its own line if it's in the file list
+7. Re-read your output - is it SPECIFIC or GENERIC? Fix if generic.
 
 OUTPUT REQUIREMENTS:
 - Output ONLY the commit message

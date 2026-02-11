@@ -36,13 +36,13 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
     <Box flexDirection="column" marginTop={1} flexGrow={1}>
       {/* Top padding */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Title */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.accent} bold>
           {' '}Changes Preview{' '.repeat(Math.max(0, availableWidth - 'Changes Preview'.length - 2))}
         </Text>
@@ -50,13 +50,13 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Stats */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>
           <Text color={theme.colors.text} backgroundColor={theme.colors.inputBackground}>
             {' '}{stats.filesChanged} files changed
@@ -73,13 +73,13 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Files list */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.secondary} bold>
           {' '}Modified files:{' '.repeat(Math.max(0, availableWidth - 'Modified files:'.length - 2))}
         </Text>
@@ -88,7 +88,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
       {files.slice(0, 10).map((file) => {
         return (
           <Text key={file}>
-            <Text color={theme.colors.accent}>█</Text>
+            <Text color={theme.colors.accent}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.text}>
               {' '}{file}{' '.repeat(Math.max(0, availableWidth - file.length - 2))}
             </Text>
@@ -98,7 +98,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
 
       {files.length > 10 && (
         <Text>
-          <Text color={theme.colors.accent}>█</Text>
+          <Text color={theme.colors.accent}>▊</Text>
           <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.muted}>
             {' '}... and {files.length - 10} more files{' '.repeat(Math.max(0, availableWidth - `... and ${files.length - 10} more files`.length - 2))}
           </Text>
@@ -107,13 +107,13 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Diff preview header */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.secondary} bold>
           {' '}Diff preview (first 50 lines):{' '.repeat(Math.max(0, availableWidth - 'Diff preview (first 50 lines):'.length - 2))}
         </Text>
@@ -121,7 +121,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
@@ -134,7 +134,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
         
         return (
           <Text key={index}>
-            <Text color={theme.colors.accent}>█</Text>
+            <Text color={theme.colors.accent}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground} color={color}>
               {' '}{truncatedLine}{' '.repeat(Math.max(0, availableWidth - truncatedLine.length - 2))}
             </Text>
@@ -146,12 +146,12 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
         <>
           {/* Empty line */}
           <Text>
-            <Text color={theme.colors.accent}>█</Text>
+            <Text color={theme.colors.accent}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
           </Text>
           
           <Text>
-            <Text color={theme.colors.accent}>█</Text>
+            <Text color={theme.colors.accent}>▊</Text>
             <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.muted}>
               {' '}... {diff.split('\n').length - 50} more lines{' '.repeat(Math.max(0, availableWidth - `... ${diff.split('\n').length - 50} more lines`.length - 2))}
             </Text>
@@ -161,13 +161,13 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
 
       {/* Empty line */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
 
       {/* Footer */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
           {' '}Press Enter to generate commit message{' '.repeat(Math.max(0, availableWidth - 'Press Enter to generate commit message'.length - 2))}
         </Text>
@@ -175,7 +175,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
 
       {/* Bottom padding */}
       <Text>
-        <Text color={theme.colors.accent}>█</Text>
+        <Text color={theme.colors.accent}>▊</Text>
         <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
       </Text>
     </Box>

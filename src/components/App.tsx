@@ -4,6 +4,7 @@ import { createAIProvider, AIProvider } from '../ai/index.js';
 import { TaskMode, conventionalCommitMode } from '../utils/prompts.js';
 import { copyToClipboard } from '../utils/clipboard.js';
 import { Theme, themes, defaultTheme, getTheme } from '../utils/themes.js';
+import { setCommandToPrint } from '../index.js';
 import {
   loadSettings,
   saveSettings,
@@ -71,7 +72,6 @@ export const App: React.FC<AppProps> = ({ skipValidation }) => {
   const [input, setInput] = useState('');
   const [state, setState] = useState<AppState>({ type: 'input' });
   const [copied, setCopied] = useState(false);
-  const [shouldPrintCommand, setShouldPrintCommand] = useState(false);
   const [selectedThemeIndex, setSelectedThemeIndex] = useState(
     themes.findIndex(t => t.name === theme.name) || 0
   );
@@ -189,20 +189,15 @@ export const App: React.FC<AppProps> = ({ skipValidation }) => {
     if (state.type === 'output' && 'shellCommand' in state) {
       const outputState = state as { shellCommand: string };
       if (outputState.shellCommand) {
-        setShouldPrintCommand(true);
+        // Set the command to be printed after app exits
+        setCommandToPrint(outputState.shellCommand);
         exit();
       }
     }
   }, [state, exit]);
 
-  // Handle printing command after exit
-  useEffect(() => {
-    if (shouldPrintCommand && state.type === 'output') {
-      const outputState = state as { shellCommand: string };
-      console.log(outputState.shellCommand);
-      process.exit(0);
-    }
-  }, [shouldPrintCommand, state]);
+  // Remove the old useEffect for printing command
+  // (lines 199-205 in the old version)
 
   const handleSettingsChange = () => {
     const newSettings = loadSettings();
@@ -343,7 +338,7 @@ Modified files:
 ${files.join('\n')}
 
 Git diff:
-${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`;
+${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''}`;
 
       const prompt = mode.promptTemplate(description);
       const aiResponse = await aiProvider.generateCompletion(prompt);
@@ -774,13 +769,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
           >
             {/* Top padding line */}
             <Text>
-              <Text color={theme.colors.border}>█</Text>
+              <Text color={theme.colors.border}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
             {/* Header line */}
             <Text>
-              <Text color={theme.colors.border}>█</Text>
+              <Text color={theme.colors.border}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.secondary} bold>
                 {' '}Commands{' '.repeat(Math.max(0, availableWidth - 'Commands'.length - 2))}
               </Text>
@@ -788,7 +783,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Empty line */}
             <Text>
-              <Text color={theme.colors.border}>█</Text>
+              <Text color={theme.colors.border}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
@@ -798,7 +793,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
               const text = `${prefix}${cmd.name} - ${cmd.description}`;
               return (
                 <Text key={cmd.name}>
-                  <Text color={theme.colors.border}>█</Text>
+                  <Text color={theme.colors.border}>▊</Text>
                   <Text backgroundColor={theme.colors.inputBackground}>
                     <Text 
                       color={index === selectedSuggestionIndex ? theme.colors.primary : theme.colors.textDim}
@@ -818,13 +813,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Empty line */}
             <Text>
-              <Text color={theme.colors.border}>█</Text>
+              <Text color={theme.colors.border}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
             {/* Footer line */}
             <Text>
-              <Text color={theme.colors.border}>█</Text>
+              <Text color={theme.colors.border}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
                 {' '}↑↓ navigate • Tab autocomplete • Enter select{' '.repeat(Math.max(0, availableWidth - '↑↓ navigate • Tab autocomplete • Enter select'.length - 2))}
               </Text>
@@ -832,7 +827,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Bottom padding line */}
             <Text>
-              <Text color={theme.colors.border}>█</Text>
+              <Text color={theme.colors.border}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
           </Box>
@@ -847,13 +842,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
           >
             {/* Top padding line */}
             <Text>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
             {/* Header line */}
             <Text>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.secondary} bold>
                 {' '}Select Provider{' '.repeat(Math.max(0, availableWidth - 'Select Provider'.length - 2))}
               </Text>
@@ -861,7 +856,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Empty line */}
             <Text>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
@@ -873,7 +868,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
               const text = `${index === providerSelectIndex ? '▸ ' : '  '}${name}${isCurrent ? ' (current)' : ''}`;
               return (
                 <Text key={provider}>
-                  <Text color={theme.colors.secondary}>█</Text>
+                  <Text color={theme.colors.secondary}>▊</Text>
                   <Text backgroundColor={theme.colors.inputBackground}>
                     <Text 
                       color={index === providerSelectIndex ? theme.colors.primary : theme.colors.textDim}
@@ -894,13 +889,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Empty line */}
             <Text>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
             {/* Footer line */}
             <Text>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
                 {' '}↑↓ navigate • Enter select • Esc cancel{' '.repeat(Math.max(0, availableWidth - '↑↓ navigate • Enter select • Esc cancel'.length - 2))}
               </Text>
@@ -908,7 +903,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Bottom padding line */}
             <Text>
-              <Text color={theme.colors.secondary}>█</Text>
+              <Text color={theme.colors.secondary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
           </Box>
@@ -923,13 +918,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
           >
             {/* Top padding line */}
             <Text>
-              <Text color={theme.colors.primary}>█</Text>
+              <Text color={theme.colors.primary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
             {/* Header line */}
             <Text>
-              <Text color={theme.colors.primary}>█</Text>
+              <Text color={theme.colors.primary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.primary} bold>
                 {' '}Select Theme (live preview){' '.repeat(Math.max(0, availableWidth - 'Select Theme (live preview)'.length - 2))}
               </Text>
@@ -937,7 +932,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Empty line */}
             <Text>
-              <Text color={theme.colors.primary}>█</Text>
+              <Text color={theme.colors.primary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
@@ -946,7 +941,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
               const text = `${index === selectedThemeIndex ? '▸ ' : '  '}${t.name} - ${t.description}`;
               return (
                 <Text key={t.name}>
-                  <Text color={theme.colors.primary}>█</Text>
+                  <Text color={theme.colors.primary}>▊</Text>
                   <Text backgroundColor={theme.colors.inputBackground}>
                     <Text 
                       color={index === selectedThemeIndex ? t.colors.primary : theme.colors.textDim}
@@ -965,13 +960,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Empty line */}
             <Text>
-              <Text color={theme.colors.primary}>█</Text>
+              <Text color={theme.colors.primary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
             {/* Footer line */}
             <Text>
-              <Text color={theme.colors.primary}>█</Text>
+              <Text color={theme.colors.primary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
                 {' '}↑↓ preview theme • Enter confirm • Esc cancel{' '.repeat(Math.max(0, availableWidth - '↑↓ preview theme • Enter confirm • Esc cancel'.length - 2))}
               </Text>
@@ -979,7 +974,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Bottom padding line */}
             <Text>
-              <Text color={theme.colors.primary}>█</Text>
+              <Text color={theme.colors.primary}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
           </Box>
@@ -994,13 +989,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
           >
             {/* Top padding line */}
             <Text>
-              <Text color={theme.colors.error}>█</Text>
+              <Text color={theme.colors.error}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
             {/* Content line */}
             <Text>
-              <Text color={theme.colors.error}>█</Text>
+              <Text color={theme.colors.error}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.error}>
                 {' '}{error}{' '.repeat(Math.max(0, availableWidth - error.length - 2))}
               </Text>
@@ -1008,7 +1003,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
             
             {/* Bottom padding line */}
             <Text>
-              <Text color={theme.colors.error}>█</Text>
+              <Text color={theme.colors.error}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
           </Box>
@@ -1023,21 +1018,23 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
           >
             {/* Top padding line */}
             <Text>
-              <Text color={theme.colors.success}>█</Text>
+              <Text color={theme.colors.success}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
-            {/* Content line */}
-            <Text>
-              <Text color={theme.colors.success}>█</Text>
-              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.success}>
-                {' '}{output}{' '.repeat(Math.max(0, availableWidth - output.length - 2))}
+            {/* Content lines - split multi-line output */}
+            {output.split('\n').map((line, index) => (
+              <Text key={index}>
+                <Text color={theme.colors.success}>▊</Text>
+                <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.success}>
+                  {' '}{line}{' '.repeat(Math.max(0, availableWidth - line.length - 2))}
+                </Text>
               </Text>
-            </Text>
+            ))}
             
             {/* Bottom padding line */}
             <Text>
-              <Text color={theme.colors.success}>█</Text>
+              <Text color={theme.colors.success}>▊</Text>
               <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
             </Text>
             
@@ -1045,13 +1042,13 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
               <Box marginTop={1} flexDirection="column">
                 {/* Top padding for copied message */}
                 <Text>
-                  <Text color={theme.colors.success}>█</Text>
+                  <Text color={theme.colors.success}>▊</Text>
                   <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
                 </Text>
                 
                 {/* Copied message line */}
                 <Text>
-                  <Text color={theme.colors.success}>█</Text>
+                  <Text color={theme.colors.success}>▊</Text>
                   <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.muted}>
                     {' '}Copied to clipboard{' '.repeat(Math.max(0, availableWidth - 'Copied to clipboard'.length - 2))}
                   </Text>
@@ -1059,7 +1056,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
                 
                 {/* Bottom padding for copied message */}
                 <Text>
-                  <Text color={theme.colors.success}>█</Text>
+                  <Text color={theme.colors.success}>▊</Text>
                   <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
                 </Text>
               </Box>
@@ -1091,13 +1088,27 @@ const Footer: React.FC<{
   hasProvider = false,
 }) => {
   const [frame, setFrame] = useState(0);
-  const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+  
+  // Block-style loading animation frames
+  // Creates a progressive filling effect with blocks
+  const frames = [
+    '▱▱▱▱▱',
+    '▰▱▱▱▱',
+    '▰▰▱▱▱',
+    '▰▰▰▱▱',
+    '▰▰▰▰▱',
+    '▰▰▰▰▰',
+    '▱▰▰▰▰',
+    '▱▱▰▰▰',
+    '▱▱▱▰▰',
+    '▱▱▱▱▰',
+  ];
   
   useEffect(() => {
     if (!isGenerating) return;
     const interval = setInterval(() => {
       setFrame((prev) => (prev + 1) % frames.length);
-    }, 80);
+    }, 100);
     return () => clearInterval(interval);
   }, [isGenerating]);
 

@@ -4,6 +4,14 @@ import { render } from 'ink';
 import { App } from './components/App.js';
 import { loadSettings, hasAnyProviderConfigured } from './utils/settings.js';
 
+// Global variable to store command to print after exit
+let commandToPrint: string | null = null;
+
+// Export function to set command
+export function setCommandToPrint(command: string) {
+  commandToPrint = command;
+}
+
 async function main() {
   try {
     // Load settings to check if any provider is configured
@@ -17,6 +25,11 @@ async function main() {
     const { waitUntilExit } = render(<App skipValidation={!hasProvider} />);
 
     await waitUntilExit();
+    
+    // After Ink exits, print the command if it was set
+    if (commandToPrint) {
+      process.stdout.write(commandToPrint);
+    }
   } catch (error) {
     console.error(
       'Error:',
