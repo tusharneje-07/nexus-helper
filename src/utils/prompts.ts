@@ -37,6 +37,45 @@ COMMIT TYPES (choose the most appropriate based on the changes):
 - ops: Infrastructure, deployment, CI/CD
 - chore: Maintenance tasks
 
+SCOPE REQUIREMENTS - ALWAYS USE SCOPES:
+You MUST include a scope in the commit message format: <type>(<scope>): <description>
+
+SCOPE IDENTIFICATION RULES:
+1. If changes are in a specific module/directory → use that as scope
+   Examples: feat(auth): ..., fix(api): ..., feat(ui): ...
+
+2. If changes are in multiple files but same domain → use domain as scope
+   Examples: feat(cli): ... (for CLI-related changes)
+            fix(git): ... (for git operation fixes)
+            feat(ai): ... (for AI/prompt changes)
+
+3. If changes span src/components/* → use "ui" or specific component name
+   Examples: feat(ui): ..., style(components): ...
+
+4. If changes are in src/utils/* → use "utils" or specific util name
+   Examples: fix(prompts): ..., feat(git): ..., refactor(settings): ...
+
+5. Common scopes for this project:
+   - (cli) - CLI interface, terminal UI, main app logic
+   - (ui) - Components, DiffViewer, SettingsView, Footer
+   - (ai) - AI providers (Groq, OpenAI), prompts
+   - (git) - Git operations, diff parsing, commit execution
+   - (config) - Settings, configuration, themes
+   - (docs) - Documentation only changes
+
+SCOPE SELECTION EXAMPLES:
+✅ feat(cli): add @auto mode for git diff analysis
+✅ fix(ai): detect reasoning models in groq provider
+✅ feat(ui): implement direct commit flow with dialogs
+✅ style(components): apply consistent border characters
+✅ refactor(git): extract commit execution to separate function
+✅ docs(readme): add @auto feature documentation
+
+❌ feat: add @auto mode (MISSING SCOPE!)
+❌ fix: detect reasoning models (MISSING SCOPE!)
+
+MANDATORY: Every commit message MUST have a scope. If you can't determine the exact scope, use the directory name or broader category (cli/ui/ai/git/config/docs).
+
 CRITICAL REQUIREMENTS - YOU MUST FOLLOW THESE:
 1. Analyze EVERY file listed in "Modified files:" section
 2. For each file, identify what changed in it specifically
@@ -65,7 +104,7 @@ Step 5: If changes are diverse, use commit body to mention other significant mod
 MULTI-FILE COMMIT EXAMPLES (follow these patterns exactly):
 
 Example 1 (Code + Docs - GOOD):
-fix(ai): enhance prompt for comprehensive diff analysis
+feat(ai): enhance prompt for comprehensive diff analysis
 
 - Add file-by-file analysis requirements in prompts.ts
 - Increase diff character limit to 12000 in App.tsx
@@ -79,17 +118,28 @@ feat(ui): implement block-style loading animation
 - Document loading states in README.md
 
 Example 3 (Style + Docs - GOOD):
-style: apply consistent border characters across components
+style(components): apply consistent border characters
 
 - Replace █ with ▊ in App.tsx, SettingsView.tsx, DiffViewer.tsx
 - Update theme borders in CommitSelector.tsx and TerminalPermissionDialog.tsx
 - Update README.md visual examples
 
-Example 4 (BAD - too generic):
+Example 4 (Git operations - GOOD):
+feat(cli): add direct commit execution flow
+
+- Add hasStagedChanges, stageAllChanges, executeGitCommit in git.ts
+- Implement stage-confirm and commit-confirm dialogs in App.tsx
+- Replace Ctrl+G with Ctrl+D keybinding in Footer.tsx
+
+Example 5 (BAD - no scope):
 ❌ feat: update nexus with new features and docs
 ❌ - Implement @auto mode for automatic git diff analysis and commit message generation
 ❌ - Update README.md with new features list, including @auto mode, provider agnostic, beautiful themes, and terminal permissions
-❌ (This is TOO GENERIC - be specific about actual file changes!)
+❌ (MISSING SCOPE! Should be "feat(cli): ..." or "feat(ai): ...")
+
+Example 6 (BAD - too generic):
+❌ feat(app): add improvements
+❌ (Too vague - what module? what improvements?)
 
 COMMIT BODY FORMATTING RULES:
 1. Each bullet point = ONE specific change in ONE or TWO files maximum
@@ -157,11 +207,12 @@ STEP-BY-STEP GENERATION PROCESS (follow this exactly):
    - App.tsx: What function/variable/import was added/removed/changed?
    - README.md: What specific content was updated? (title? features? examples?)
    - prompts.ts: What was added/changed in the prompt template?
-3. Determine the primary commit type based on MAJORITY of changes
-4. Write subject line (under 72 chars)
-5. Write body with format: "- <Verb> <specific-thing> in <file>"
-6. Ensure README.md has its own line if it's in the file list
-7. Re-read your output - is it SPECIFIC or GENERIC? Fix if generic.
+3. Determine the SCOPE based on the primary affected module (cli/ui/ai/git/config/docs)
+4. Determine the primary commit TYPE based on MAJORITY of changes
+5. Write subject line with SCOPE: <type>(<scope>): <description> (under 72 chars)
+6. Write body with format: "- <Verb> <specific-thing> in <file>"
+7. Ensure README.md has its own line if it's in the file list
+8. Re-read your output - does it have a SCOPE? Is it SPECIFIC or GENERIC? Fix if needed.
 
 OUTPUT REQUIREMENTS:
 - Output ONLY the commit message
@@ -195,25 +246,49 @@ COMMIT TYPES (choose the most appropriate):
 - ops: Infrastructure, deployment, CI/CD, backups, monitoring
 - chore: Maintenance tasks (initial commit, .gitignore, etc.)
 
+SCOPE REQUIREMENTS - ALWAYS INCLUDE SCOPES:
+Format: <type>(<scope>): <description>
+
+SCOPE GUIDELINES:
+1. Use the module/component/area being changed as the scope
+2. Common scopes: cli, ui, api, auth, config, git, ai, components, utils
+3. If affecting multiple areas, use the primary/dominant area
+4. For documentation-only changes, use "docs" or specific doc name
+
+SCOPE EXAMPLES:
+✅ feat(auth): add login endpoint
+✅ fix(api): prevent race condition in request handling
+✅ docs(readme): correct spelling in README
+✅ refactor(utils): implement calculation as recursion
+✅ perf(database): reduce memory footprint using HyperLogLog
+✅ build(deps): update dependencies
+✅ feat(api)!: remove deprecated status endpoint
+
+❌ feat: add login endpoint (MISSING SCOPE)
+❌ fix: prevent race condition (MISSING SCOPE)
+
+MANDATORY: Always include a scope. If unsure, use a general category like "core", "cli", "ui", or the main file/module name.
+
 RULES:
-1. Use imperative present tense: "add" not "added" or "adds"
-2. Don't capitalize first letter of description
-3. No period at end of description
-4. Keep description under 72 characters
-5. Description should explain WHAT changed, not WHY
-6. Use scope for additional context when helpful (e.g., "feat(auth): add login endpoint")
-7. Add "!" after type/scope for breaking changes (e.g., "feat!:" or "feat(api)!:")
-8. Body is optional but useful for explaining WHY and providing context
-9. Footer can reference issues (e.g., "Closes #123") or note breaking changes
+1. MANDATORY: Include scope in format <type>(<scope>): <description>
+2. Use imperative present tense: "add" not "added" or "adds"
+3. Don't capitalize first letter of description
+4. No period at end of description
+5. Keep description under 72 characters
+6. Description should explain WHAT changed, not WHY
+7. Choose appropriate scope based on module/component/area affected
+8. Add "!" after type/scope for breaking changes (e.g., "feat!:" or "feat(api)!:")
+9. Body is optional but useful for explaining WHY and providing context
+10. Footer can reference issues (e.g., "Closes #123") or note breaking changes
 
 EXAMPLES:
-feat: add email notifications on new direct messages
+feat(notifications): add email notifications on new direct messages
 fix(api): prevent race condition in request handling
-docs: correct spelling in README
-refactor: implement calculation as recursion
-perf: reduce memory footprint using HyperLogLog
-build: update dependencies
-feat!: remove deprecated status endpoint
+docs(readme): correct spelling in README
+refactor(calculator): implement calculation as recursion
+perf(memory): reduce memory footprint using HyperLogLog
+build(deps): update dependencies
+feat(api)!: remove deprecated status endpoint
 
 BREAKING CHANGE: status endpoint no longer available
 
