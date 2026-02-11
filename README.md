@@ -59,33 +59,7 @@ Then:
 4. Press **Ctrl+G** or **Ctrl+H** to exit and print the git command
 5. Press **Enter** in your terminal to execute
 
-### Example
-
-```
-┌────────────────────────────────────────────────────────────┐
-│  ╔═══════════════════════════════════╗                     │
-│  ║           N E X U S               ║                     │
-│  ╚═══════════════════════════════════╝                     │
-│  AI-Powered Developer Assistant — Commit Message Generator │
-│                                                            │
-│  Describe your changes:                                    │
-│  ┌─────────────────────────────────────────────────────┐  │
-│  │ added a new authentication system with OAuth2       │  │
-│  └─────────────────────────────────────────────────────┘  │
-│                                                            │
-│  Generated Output:                                         │
-│  ┌─────────────────────────────────────────────────────┐  │
-│  │ feat(auth): implement OAuth2 authentication flow    │  │
-│  └─────────────────────────────────────────────────────┘  │
-│  ✓ Copied to clipboard                                     │
-│                                                            │
-│  Enter → Generate output                                   │
-│  Ctrl+G or Ctrl+H → Exit & print shell command            │
-│  Esc → Cancel                                              │
-└────────────────────────────────────────────────────────────┘
-```
-
-Pressing **Ctrl+G** will output:
+Pressing **Ctrl+D** will output:
 
 ```bash
 git commit -m "feat(auth): implement OAuth2 authentication flow"
@@ -137,7 +111,3 @@ npm run dev
 # Run locally
 npm start
 ```
-
-## License
-
-MIT
