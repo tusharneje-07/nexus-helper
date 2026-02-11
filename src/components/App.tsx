@@ -4,7 +4,6 @@ import { createAIProvider, AIProvider } from '../ai/index.js';
 import { TaskMode, conventionalCommitMode } from '../utils/prompts.js';
 import { copyToClipboard } from '../utils/clipboard.js';
 import { Theme, themes, defaultTheme, getTheme } from '../utils/themes.js';
-import { setCommandToPrint } from '../index.js';
 import {
   loadSettings,
   saveSettings,
@@ -22,6 +21,7 @@ import {
   isGitRepository,
   GitCommit,
   GitDiffResult,
+  executeGitCommit,
 } from '../utils/git.js';
 import { Header } from './Header.js';
 import { SettingsView } from './SettingsView.js';
@@ -43,6 +43,9 @@ type AppState =
   | { type: 'input' }
   | { type: 'generating' }
   | { type: 'output'; value: string; shellCommand: string }
+  | { type: 'commit-confirm'; message: string }
+  | { type: 'committing' }
+  | { type: 'commit-success'; hash: string }
   | { type: 'error'; message: string }
   | { type: 'theme-select' }
   | { type: 'settings' }
@@ -84,6 +87,7 @@ export const App: React.FC<AppProps> = ({ skipValidation }) => {
   const [commitSelectIndex, setCommitSelectIndex] = useState(0);
   const [permissionDialogIndex, setPermissionDialogIndex] = useState(0);
   const [currentDiffResult, setCurrentDiffResult] = useState<GitDiffResult | null>(null);
+  const [commitConfirmIndex, setCommitConfirmIndex] = useState(0);
 
   // Calculate available width for output boxes
   const termWidth = stdout?.columns || 80;
@@ -185,19 +189,26 @@ export const App: React.FC<AppProps> = ({ skipValidation }) => {
     }
   }, [input, getAIProvider, mode, activeProvider]);
 
-  const handleExitWithCommand = useCallback(() => {
-    if (state.type === 'output' && 'shellCommand' in state) {
-      const outputState = state as { shellCommand: string };
-      if (outputState.shellCommand) {
-        // Set the command to be printed after app exits
-        setCommandToPrint(outputState.shellCommand);
-        exit();
-      }
+  // Handle commit confirmation
+  const handleCommit = useCallback(async (message: string) => {
+    setState({ type: 'committing' });
+    try {
+      const hash = await executeGitCommit(message);
+      setState({ type: 'commit-success', hash });
+      setCurrentDiffResult(null);
+      
+      // Show success for 2 seconds then return to input
+      setTimeout(() => {
+        setState({ type: 'input' });
+        setInput('');
+      }, 2000);
+    } catch (error) {
+      setState({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Failed to commit changes',
+      });
     }
-  }, [state, exit]);
-
-  // Remove the old useEffect for printing command
-  // (lines 199-205 in the old version)
+  }, []);
 
   const handleSettingsChange = () => {
     const newSettings = loadSettings();
@@ -577,13 +588,18 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
       return;
     }
 
-    // Handle Ctrl+G and Ctrl+H
-    if (key.ctrl && (inputStr === 'g' || inputStr === 'h')) {
-      handleExitWithCommand();
+    // Handle Ctrl+D (when in output state, show commit confirmation)
+    if (key.ctrl && inputStr === 'd') {
+      if (state.type === 'output') {
+        const outputState = state as { value: string };
+        setState({ type: 'commit-confirm', message: outputState.value });
+        setCommitConfirmIndex(0);
+        return;
+      }
       return;
     }
 
-    // Ctrl+C
+    // Ctrl+C to exit
     if (key.ctrl && inputStr === 'c') {
       process.exit(0);
       return;
@@ -591,10 +607,33 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
 
     // Escape
     if (key.escape) {
-      if (state.type === 'error' || state.type === 'output') {
+      if (state.type === 'commit-confirm') {
+        setState({ type: 'output', value: (state as any).message, shellCommand: '' });
+        return;
+      }
+      if (state.type === 'error' || state.type === 'output' || state.type === 'commit-success') {
         setState({ type: 'input' });
-      } else {
-        process.exit(0);
+        return;
+      }
+      process.exit(0);
+      return;
+    }
+
+    // Handle commit confirmation navigation
+    if (state.type === 'commit-confirm') {
+      if (key.leftArrow || key.rightArrow) {
+        setCommitConfirmIndex(prev => prev === 0 ? 1 : 0);
+        return;
+      }
+      if (key.return) {
+        if (commitConfirmIndex === 0) {
+          // Commit Changes
+          handleCommit((state as any).message);
+        } else {
+          // Cancel
+          setState({ type: 'output', value: (state as any).message, shellCommand: '' });
+        }
+        return;
       }
       return;
     }
@@ -1063,12 +1102,140 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
             )}
           </Box>
         )}
+
+        {/* Commit confirmation dialog */}
+        {state.type === 'commit-confirm' && (
+          <Box 
+            flexDirection="column"
+            marginTop={1}
+            flexGrow={1}
+          >
+            {/* Top padding */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Header */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.primary} bold>
+                {' '}Commit Changes?{' '.repeat(Math.max(0, availableWidth - 'Commit Changes?'.length - 2))}
+              </Text>
+            </Text>
+            
+            {/* Empty line */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Preview commit message */}
+            {(state as any).message.split('\n').slice(0, 5).map((line: string, index: number) => (
+              <Text key={index}>
+                <Text color={theme.colors.primary}>▊</Text>
+                <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
+                  {' '}{line}{' '.repeat(Math.max(0, availableWidth - line.length - 2))}
+                </Text>
+              </Text>
+            ))}
+            
+            {/* Empty line */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Options */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>
+                <Text color={commitConfirmIndex === 0 ? theme.colors.success : theme.colors.textDim} bold={commitConfirmIndex === 0}>
+                  {commitConfirmIndex === 0 ? ' ▸ ' : '   '}Commit Changes
+                </Text>
+                <Text>  </Text>
+                <Text color={commitConfirmIndex === 1 ? theme.colors.error : theme.colors.textDim} bold={commitConfirmIndex === 1}>
+                  {commitConfirmIndex === 1 ? '▸ ' : '  '}Cancel
+                </Text>
+                {' '.repeat(Math.max(0, availableWidth - '   Commit Changes    Cancel'.length - 2))}
+              </Text>
+            </Text>
+            
+            {/* Empty line */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Footer */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
+                {' '}←→ select • Enter confirm • Esc cancel{' '.repeat(Math.max(0, availableWidth - '←→ select • Enter confirm • Esc cancel'.length - 2))}
+              </Text>
+            </Text>
+            
+            {/* Bottom padding */}
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+          </Box>
+        )}
+
+        {/* Committing state */}
+        {state.type === 'committing' && (
+          <Box 
+            flexDirection="column"
+            marginTop={1}
+            flexGrow={1}
+          >
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.primary}>
+                {' '}Committing changes...{' '.repeat(Math.max(0, availableWidth - 'Committing changes...'.length - 2))}
+              </Text>
+            </Text>
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+          </Box>
+        )}
+
+        {/* Commit success state */}
+        {state.type === 'commit-success' && (
+          <Box 
+            flexDirection="column"
+            marginTop={1}
+            flexGrow={1}
+          >
+            <Text>
+              <Text color={theme.colors.success}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            <Text>
+              <Text color={theme.colors.success}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.success}>
+                {' '}✓ Committed successfully ({(state as any).hash}){' '.repeat(Math.max(0, availableWidth - `✓ Committed successfully (${(state as any).hash})`.length - 2))}
+              </Text>
+            </Text>
+            <Text>
+              <Text color={theme.colors.success}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+          </Box>
+        )}
       </Box>
 
       {/* Footer */}
       <Footer 
         isGenerating={isGenerating} 
-        hasOutput={hasOutput} 
+        hasOutput={hasOutput || state.type === 'commit-confirm'}
         theme={theme}
         hasProvider={!!providerConfig?.apiKey}
       />
@@ -1143,8 +1310,8 @@ const Footer: React.FC<{
           )}
           {hasOutput && (
             <Box flexDirection="row">
-              <Text bold color={theme.colors.success}>ctrl+g</Text>
-              <Text color={theme.colors.textDim}> copy & exit</Text>
+              <Text bold color={theme.colors.success}>ctrl+d</Text>
+              <Text color={theme.colors.textDim}> commit</Text>
             </Box>
           )}
         </Box>

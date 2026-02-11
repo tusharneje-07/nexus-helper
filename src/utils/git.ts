@@ -245,3 +245,30 @@ export function formatDiffForAI(diff: string, maxLength: number = 8000): string 
 
   return `[Diff too large, showing summary]\n\n${summary.join('\n')}\n\n[First ${maxLength} characters of diff]\n${diff.substring(0, maxLength)}...`;
 }
+
+/**
+ * Execute git commit with the given message
+ * Returns the commit hash if successful
+ */
+export async function executeGitCommit(message: string): Promise<string> {
+  try {
+    // Escape the message for shell
+    const escapedMessage = message.replace(/"/g, '\\"');
+    const { stdout } = await execAsync(`git commit -m "${escapedMessage}"`);
+    
+    // Extract commit hash from output
+    // Example: "[main 1234567] commit message"
+    const hashMatch = stdout.match(/\[.+\s+([a-f0-9]+)\]/);
+    if (hashMatch && hashMatch[1]) {
+      return hashMatch[1];
+    }
+    
+    // Fallback: get the current HEAD hash
+    const { stdout: hash } = await execAsync('git rev-parse --short HEAD');
+    return hash.trim();
+  } catch (error) {
+    throw new Error(
+      `Failed to commit: ${error instanceof Error ? error.message : 'Unknown error'}`
+    );
+  }
+}
