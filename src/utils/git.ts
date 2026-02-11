@@ -247,6 +247,33 @@ export function formatDiffForAI(diff: string, maxLength: number = 8000): string 
 }
 
 /**
+ * Check if there are any staged changes
+ */
+export async function hasStagedChanges(): Promise<boolean> {
+  try {
+    const { stdout } = await execAsync('git diff --cached --quiet');
+    // If exit code is 0, there are no changes (quiet means no output)
+    return false;
+  } catch {
+    // If exit code is 1, there are changes
+    return true;
+  }
+}
+
+/**
+ * Stage all changes (git add .)
+ */
+export async function stageAllChanges(): Promise<void> {
+  try {
+    await execAsync('git add .');
+  } catch (error) {
+    throw new Error(
+      `Failed to stage changes: ${error instanceof Error ? error.message : 'Unknown error'}`
+    );
+  }
+}
+
+/**
  * Execute git commit with the given message
  * Returns the commit hash if successful
  */

@@ -16,7 +16,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ theme, diffResult }) => 
   const { stats, files, diff } = diffResult;
 
   // Parse diff into lines with proper coloring
-  const diffLines = diff.split('\n').slice(0, 50); // Show first 50 lines
+  const diffLines = diff.split('\n').slice(0, 15); // Show first 15 lines only
 
   const getLineColor = (line: string): string => {
     if (line.startsWith('+') && !line.startsWith('+++')) {

@@ -22,6 +22,8 @@ import {
   GitCommit,
   GitDiffResult,
   executeGitCommit,
+  hasStagedChanges,
+  stageAllChanges,
 } from '../utils/git.js';
 import { Header } from './Header.js';
 import { SettingsView } from './SettingsView.js';
@@ -43,6 +45,8 @@ type AppState =
   | { type: 'input' }
   | { type: 'generating' }
   | { type: 'output'; value: string; shellCommand: string }
+  | { type: 'stage-confirm'; message: string }
+  | { type: 'staging' }
   | { type: 'commit-confirm'; message: string }
   | { type: 'committing' }
   | { type: 'commit-success'; hash: string }
@@ -88,6 +92,7 @@ export const App: React.FC<AppProps> = ({ skipValidation }) => {
   const [permissionDialogIndex, setPermissionDialogIndex] = useState(0);
   const [currentDiffResult, setCurrentDiffResult] = useState<GitDiffResult | null>(null);
   const [commitConfirmIndex, setCommitConfirmIndex] = useState(0);
+  const [stageConfirmIndex, setStageConfirmIndex] = useState(0);
 
   // Calculate available width for output boxes
   const termWidth = stdout?.columns || 80;
@@ -188,6 +193,22 @@ export const App: React.FC<AppProps> = ({ skipValidation }) => {
       });
     }
   }, [input, getAIProvider, mode, activeProvider]);
+
+  // Handle staging changes
+  const handleStage = useCallback(async (message: string) => {
+    setState({ type: 'staging' });
+    try {
+      await stageAllChanges();
+      // After staging, show commit confirmation
+      setState({ type: 'commit-confirm', message });
+      setCommitConfirmIndex(0);
+    } catch (error) {
+      setState({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Failed to stage changes',
+      });
+    }
+  }, []);
 
   // Handle commit confirmation
   const handleCommit = useCallback(async (message: string) => {
@@ -588,12 +609,22 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
       return;
     }
 
-    // Handle Ctrl+D (when in output state, show commit confirmation)
+    // Handle Ctrl+D (when in output state, check staging and show appropriate dialog)
     if (key.ctrl && inputStr === 'd') {
       if (state.type === 'output') {
         const outputState = state as { value: string };
-        setState({ type: 'commit-confirm', message: outputState.value });
-        setCommitConfirmIndex(0);
+        // Check if there are staged changes
+        hasStagedChanges().then(hasStaged => {
+          if (hasStaged) {
+            // Already has staged changes, go directly to commit
+            setState({ type: 'commit-confirm', message: outputState.value });
+            setCommitConfirmIndex(0);
+          } else {
+            // No staged changes, ask to stage first
+            setState({ type: 'stage-confirm', message: outputState.value });
+            setStageConfirmIndex(0);
+          }
+        });
         return;
       }
       return;
@@ -607,6 +638,10 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
 
     // Escape
     if (key.escape) {
+      if (state.type === 'stage-confirm') {
+        setState({ type: 'output', value: (state as any).message, shellCommand: '' });
+        return;
+      }
       if (state.type === 'commit-confirm') {
         setState({ type: 'output', value: (state as any).message, shellCommand: '' });
         return;
@@ -616,6 +651,25 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
         return;
       }
       process.exit(0);
+      return;
+    }
+
+    // Handle stage confirmation navigation
+    if (state.type === 'stage-confirm') {
+      if (key.leftArrow || key.rightArrow) {
+        setStageConfirmIndex(prev => prev === 0 ? 1 : 0);
+        return;
+      }
+      if (key.return) {
+        if (stageConfirmIndex === 0) {
+          // Stage and Continue
+          handleStage((state as any).message);
+        } else {
+          // Cancel
+          setState({ type: 'output', value: (state as any).message, shellCommand: '' });
+        }
+        return;
+      }
       return;
     }
 
@@ -1103,6 +1157,115 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
           </Box>
         )}
 
+        {/* Stage confirmation dialog */}
+        {state.type === 'stage-confirm' && (
+          <Box 
+            flexDirection="column"
+            marginTop={1}
+            flexGrow={1}
+          >
+            {/* Top padding */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Header */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.warning} bold>
+                {' '}No Staged Changes{' '.repeat(Math.max(0, availableWidth - 'No Staged Changes'.length - 2))}
+              </Text>
+            </Text>
+            
+            {/* Empty line */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Message */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
+                {' '}You need to stage your changes before committing.{' '.repeat(Math.max(0, availableWidth - 'You need to stage your changes before committing.'.length - 2))}
+              </Text>
+            </Text>
+            
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
+                {' '}This will run: git add .{' '.repeat(Math.max(0, availableWidth - 'This will run: git add .'.length - 2))}
+              </Text>
+            </Text>
+            
+            {/* Empty line */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Options */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>
+                <Text color={stageConfirmIndex === 0 ? theme.colors.success : theme.colors.textDim} bold={stageConfirmIndex === 0}>
+                  {stageConfirmIndex === 0 ? ' ▸ ' : '   '}Stage & Continue
+                </Text>
+                <Text>  </Text>
+                <Text color={stageConfirmIndex === 1 ? theme.colors.error : theme.colors.textDim} bold={stageConfirmIndex === 1}>
+                  {stageConfirmIndex === 1 ? '▸ ' : '  '}Cancel
+                </Text>
+                {' '.repeat(Math.max(0, availableWidth - '   Stage & Continue    Cancel'.length - 2))}
+              </Text>
+            </Text>
+            
+            {/* Empty line */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            
+            {/* Footer */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.textDim}>
+                {' '}←→ select • Enter confirm • Esc cancel{' '.repeat(Math.max(0, availableWidth - '←→ select • Enter confirm • Esc cancel'.length - 2))}
+              </Text>
+            </Text>
+            
+            {/* Bottom padding */}
+            <Text>
+              <Text color={theme.colors.warning}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+          </Box>
+        )}
+
+        {/* Staging state */}
+        {state.type === 'staging' && (
+          <Box 
+            flexDirection="column"
+            marginTop={1}
+            flexGrow={1}
+          >
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground} color={theme.colors.primary}>
+                {' '}Staging changes (git add .)...{' '.repeat(Math.max(0, availableWidth - 'Staging changes (git add .)...'.length - 2))}
+              </Text>
+            </Text>
+            <Text>
+              <Text color={theme.colors.primary}>▊</Text>
+              <Text backgroundColor={theme.colors.inputBackground}>{' '.repeat(availableWidth)}</Text>
+            </Text>
+          </Box>
+        )}
+
         {/* Commit confirmation dialog */}
         {state.type === 'commit-confirm' && (
           <Box 
@@ -1235,7 +1398,7 @@ ${diff.substring(0, 12000)}${diff.length > 12000 ? '\n... (diff truncated)' : ''
       {/* Footer */}
       <Footer 
         isGenerating={isGenerating} 
-        hasOutput={hasOutput || state.type === 'commit-confirm'}
+        hasOutput={hasOutput || state.type === 'commit-confirm' || state.type === 'stage-confirm'}
         theme={theme}
         hasProvider={!!providerConfig?.apiKey}
       />
