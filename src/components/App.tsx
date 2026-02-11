@@ -16,6 +16,8 @@ import {
   getRecentCommits,
   getDiffFromCommit,
   getUnstagedDiff,
+  getAllWorkingChanges,
+  hasWorkingChanges,
   isGitRepository,
   GitCommit,
   GitDiffResult,
@@ -235,20 +237,54 @@ export const App: React.FC<AppProps> = ({ skipValidation }) => {
       return;
     }
 
-    // Request permission and fetch commits
-    checkTerminalPermission('git log -10 --pretty=format:"%H|%h|%s|%an|%ar"', async () => {
+    // First, check if there are any working directory changes
+    checkTerminalPermission('git status --porcelain', async () => {
       try {
-        const commits = await getRecentCommits(10);
-        if (commits.length === 0) {
-          setState({ type: 'error', message: 'No commits found. Make at least one commit first.' });
-          return;
+        const hasChanges = await hasWorkingChanges();
+        
+        if (hasChanges) {
+          // Working directory has changes - get them directly
+          checkTerminalPermission('git diff HEAD', async () => {
+            try {
+              const diffResult = await getAllWorkingChanges();
+              
+              if (diffResult.files.length === 0 && !diffResult.diff.trim()) {
+                setState({ type: 'error', message: 'No changes detected in working directory.' });
+                return;
+              }
+              
+              setCurrentDiffResult(diffResult);
+              setState({ type: 'diff-view', diffResult });
+            } catch (error) {
+              setState({ 
+                type: 'error', 
+                message: `Failed to get working changes: ${error instanceof Error ? error.message : 'Unknown error'}` 
+              });
+            }
+          });
+        } else {
+          // No working changes - show commit selector for historical diff
+          checkTerminalPermission('git log -10 --pretty=format:"%H|%h|%s|%an|%ar"', async () => {
+            try {
+              const commits = await getRecentCommits(10);
+              if (commits.length === 0) {
+                setState({ type: 'error', message: 'No commits found. Make at least one commit first.' });
+                return;
+              }
+              setState({ type: 'commit-select', commits });
+              setCommitSelectIndex(0);
+            } catch (error) {
+              setState({ 
+                type: 'error', 
+                message: `Failed to fetch commits: ${error instanceof Error ? error.message : 'Unknown error'}` 
+              });
+            }
+          });
         }
-        setState({ type: 'commit-select', commits });
-        setCommitSelectIndex(0);
       } catch (error) {
         setState({ 
           type: 'error', 
-          message: `Failed to fetch commits: ${error instanceof Error ? error.message : 'Unknown error'}` 
+          message: `Failed to check git status: ${error instanceof Error ? error.message : 'Unknown error'}` 
         });
       }
     });
@@ -722,7 +758,7 @@ ${diff.substring(0, 6000)}${diff.length > 6000 ? '\n... (diff truncated)' : ''}`
           value={input}
           onChange={handleInputChange}
           placeholder="Describe what you did in simple words..."
-          focus={!isGenerating && state.type === 'input' && !showSuggestions}
+          focus={!isGenerating && state.type === 'input'}
           backgroundColor={theme.colors.inputBackground}
           textColor={theme.colors.text}
           placeholderColor={theme.colors.muted}

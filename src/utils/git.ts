@@ -111,6 +111,67 @@ export async function getUnstagedDiff(): Promise<GitDiffResult> {
 }
 
 /**
+ * Get all working directory changes (both staged and unstaged)
+ */
+export async function getAllWorkingChanges(): Promise<GitDiffResult> {
+  try {
+    // Get staged changes
+    const { stdout: stagedDiff } = await execAsync('git diff --cached');
+    const { stdout: stagedFiles } = await execAsync('git diff --cached --name-only');
+    
+    // Get unstaged changes
+    const { stdout: unstagedDiff } = await execAsync('git diff');
+    const { stdout: unstagedFiles } = await execAsync('git diff --name-only');
+    
+    // Get untracked files
+    const { stdout: untrackedFiles } = await execAsync('git ls-files --others --exclude-standard');
+    
+    // Combine diffs
+    let combinedDiff = '';
+    const allFiles = new Set<string>();
+    
+    if (stagedDiff.trim()) {
+      combinedDiff += '# Staged Changes\n\n' + stagedDiff + '\n\n';
+      stagedFiles.trim().split('\n').filter(f => f).forEach(f => allFiles.add(f));
+    }
+    
+    if (unstagedDiff.trim()) {
+      combinedDiff += '# Unstaged Changes\n\n' + unstagedDiff + '\n\n';
+      unstagedFiles.trim().split('\n').filter(f => f).forEach(f => allFiles.add(f));
+    }
+    
+    if (untrackedFiles.trim()) {
+      combinedDiff += '# Untracked Files\n\n' + untrackedFiles.trim().split('\n').join('\n') + '\n';
+      untrackedFiles.trim().split('\n').filter(f => f).forEach(f => allFiles.add(f));
+    }
+    
+    // Get combined stats
+    const { stdout: statsOutput } = await execAsync('git diff HEAD --shortstat');
+    const stats = parseGitStats(statsOutput);
+    
+    return {
+      diff: combinedDiff,
+      stats,
+      files: Array.from(allFiles),
+    };
+  } catch (error) {
+    throw new Error(`Failed to get working changes: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
+ * Check if there are any working directory changes (staged, unstaged, or untracked)
+ */
+export async function hasWorkingChanges(): Promise<boolean> {
+  try {
+    const { stdout: status } = await execAsync('git status --porcelain');
+    return status.trim().length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Parse git diff stats output
  */
 function parseGitStats(statsOutput: string): GitDiffStats {

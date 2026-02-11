@@ -9,7 +9,66 @@ export interface TaskMode {
 export const conventionalCommitMode: TaskMode = {
   name: 'conventional-commit',
   description: 'Generate Conventional Git commit messages',
-  promptTemplate: (userInput: string) => `You are a Git commit message generator following the Conventional Commits specification v1.0.0.
+  promptTemplate: (userInput: string) => {
+    // Detect if this is a git diff (contains "Git diff:" or starts with "Analyze these git changes")
+    const isGitDiff = userInput.includes('Git diff:') || userInput.startsWith('Analyze these git changes');
+    
+    if (isGitDiff) {
+      return `You are a Git commit message generator following the Conventional Commits specification v1.0.0.
+
+Analyze the git diff below and generate a proper conventional commit message that accurately describes what was changed.
+
+FORMAT:
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+
+COMMIT TYPES (choose the most appropriate based on the changes):
+- feat: New feature for the user (new functions, components, capabilities)
+- fix: Bug fix (fixing errors, correcting behavior)
+- refactor: Code restructuring without behavior change
+- perf: Performance improvement
+- style: Code formatting only (whitespace, semicolons)
+- test: Adding or correcting tests
+- docs: Documentation changes only
+- build: Dependencies, build tools, configuration
+- ops: Infrastructure, deployment, CI/CD
+- chore: Maintenance tasks
+
+ANALYSIS INSTRUCTIONS:
+1. Read the entire git diff carefully
+2. Identify what files were changed
+3. Understand what functionality was added, removed, or modified
+4. Determine the primary purpose of these changes
+5. Choose the appropriate commit type
+6. Write a clear, concise description of WHAT changed
+
+DESCRIPTION RULES:
+- Use imperative mood: "add" not "added"
+- Don't capitalize first letter
+- No period at the end
+- Keep under 72 characters
+- Be specific about what was changed
+- Use scope when helpful (e.g., file/module name)
+
+IMPORTANT:
+- Analyze the actual code changes, not just file names
+- If multiple types of changes exist, choose the primary one
+- If breaking changes detected, add "!" after type
+- Look for patterns: new imports = new feature, bug fixes = fix type
+
+OUTPUT REQUIREMENTS:
+- Output ONLY the commit message
+- No markdown, no code blocks, no quotes
+- No explanations or commentary
+- Just the raw commit message text
+
+${userInput}`;
+    }
+    
+    return `You are a Git commit message generator following the Conventional Commits specification v1.0.0.
 
 Generate a proper conventional commit message from the user's description.
 
@@ -63,7 +122,8 @@ OUTPUT REQUIREMENTS:
 - Just the raw commit message text
 
 User description:
-${userInput}`,
+${userInput}`;
+  },
   formatOutput: (aiResponse: string) => {
     // Clean up the response - remove any markdown formatting, quotes, etc.
     return aiResponse
