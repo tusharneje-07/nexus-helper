@@ -313,10 +313,13 @@ ${userInput}`;
       .replace(/\/no_think/g, '')
       .trim();
     
-    // Strip <think>...</think> blocks (multiline)
+    // Strip <think>...</think> blocks (multiline) - complete blocks
     cleaned = cleaned.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-    // Also handle <thinking>...</thinking> variant
+    // Also handle <thinking>...</thinking> variant - complete blocks
     cleaned = cleaned.replace(/<thinking>[\s\S]*?<\/thinking>/g, '').trim();
+    // Handle incomplete blocks (response cut off before closing tag)
+    cleaned = cleaned.replace(/<think>[\s\S]*$/g, '').trim();
+    cleaned = cleaned.replace(/<thinking>[\s\S]*$/g, '').trim();
     
     return cleaned;
   },
