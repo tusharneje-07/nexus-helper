@@ -29,7 +29,7 @@ export class GroqProvider implements AIProvider {
           },
         ],
         temperature: 0.3,
-        max_tokens: 500,
+        max_tokens: 2048,
       });
 
       const choice = response.choices[0];
