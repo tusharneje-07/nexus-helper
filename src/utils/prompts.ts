@@ -305,11 +305,20 @@ ${userInput}`;
   },
   formatOutput: (aiResponse: string) => {
     // Clean up the response - remove any markdown formatting, quotes, etc.
-    return aiResponse
+    // Also strip <think>...</think> blocks from reasoning models (e.g., Qwen)
+    let cleaned = aiResponse
       .replace(/^```[\w]*\n?/gm, '')
       .replace(/```$/gm, '')
       .replace(/^["']|["']$/g, '')
+      .replace(/\/no_think/g, '')
       .trim();
+    
+    // Strip <think>...</think> blocks (multiline)
+    cleaned = cleaned.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    // Also handle <thinking>...</thinking> variant
+    cleaned = cleaned.replace(/<thinking>[\s\S]*?<\/thinking>/g, '').trim();
+    
+    return cleaned;
   },
   getShellCommand: (formattedOutput: string) => {
     const escapedMessage = formattedOutput.replace(/"/g, '\\"');
